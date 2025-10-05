@@ -1,0 +1,22 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Enable pnpm via corepack
+RUN corepack enable && corepack prepare pnpm@9.12.3 --activate
+
+# Copy root workspace metadata first (better layer caching)
+COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
+
+# Copy just the web package.json to allow filtered install caching
+COPY apps/web/package.json apps/web/
+
+# Install only the web workspace (and deps), ignoring lockfile mismatch in CI
+RUN pnpm install --filter ./apps/web... --no-frozen-lockfile
+
+# Now bring in the full repo and build
+COPY . .
+RUN pnpm --filter ./apps/web... build || true
+
+EXPOSE 3000
+CMD ["pnpm", "--filter", "./apps/web...", "start", "-p", "3000"]

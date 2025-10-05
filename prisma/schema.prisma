@@ -1,0 +1,79 @@
+generator client { provider = "prisma-client-js" }
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  password  String
+  createdAt DateTime  @default(now())
+  sessions  Session[]
+  threads   Thread[]
+  memories  Memory[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  jwtId     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+}
+
+model Thread {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id])
+  title      String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  messages   Message[]
+  sources    Source[]
+  reports    Report[]
+}
+
+model Message {
+  id         String   @id @default(cuid())
+  threadId   String
+  thread     Thread   @relation(fields: [threadId], references: [id])
+  role       String   // 'user' | 'assistant' | 'system'
+  content    String   // markdown
+  traceJson  Json?
+  createdAt  DateTime @default(now())
+}
+
+model Source {
+  id        String   @id @default(cuid())
+  threadId  String
+  thread    Thread   @relation(fields: [threadId], references: [id])
+  url       String
+  title     String?
+  snippet   String?
+  hash      String?
+  createdAt DateTime @default(now())
+}
+
+model Report {
+  id        String   @id @default(cuid())
+  threadId  String
+  thread    Thread   @relation(fields: [threadId], references: [id])
+  format    String   // 'md' | 'html'
+  content   String
+  createdAt DateTime @default(now())
+}
+
+model Memory {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  threadId  String?
+  thread    Thread?  @relation(fields: [threadId], references: [id])
+  kind      String   // 'episodic' | 'semantic'
+  vector    Bytes?   // swap for pgvector later
+  metadata  Json?
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  sessions     Session[]
+  threads      Thread[]
+  memories     Memory[]
+  createdAt    DateTime  @default(now())
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jti       String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Thread {
+  id         String           @id @default(cuid())
+  userId     String
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title      String?
+  messages   Message[]
+  sources    Source[]
+  reports    Report[]
+  checkpoint AgentCheckpoint?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  @@index([userId, updatedAt(sort: Desc)])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  threadId  String
+  thread    Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  role      String // 'user' | 'assistant' | 'system'
+  content   String
+  createdAt DateTime @default(now())
+  Source    Source[]
+
+  @@index([threadId, createdAt(sort: Desc)])
+}
+
+model Source {
+  id            String   @id @default(cuid())
+  threadId      String
+  thread        Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  messageId     String?
+  message       Message? @relation(fields: [messageId], references: [id], onDelete: SetNull)
+  url           String
+  urlNormalized String
+  title         String?
+  snippet       String?
+  domain        String?
+  createdAt     DateTime @default(now())
+
+  @@unique([threadId, urlNormalized])
+}
+
+model Report {
+  id        String   @id @default(cuid())
+  threadId  String
+  thread    Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  format    String // 'md' | 'html'
+  content   String
+  createdAt DateTime @default(now())
+}
+
+model Memory {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String // 'episodic' | 'semantic'
+  key       String?
+  value     Json
+  createdAt DateTime @default(now())
+}
+
+model AgentCheckpoint {
+  id        String   @id @default(cuid())
+  threadId  String   @unique
+  thread    Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  state     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

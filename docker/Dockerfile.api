@@ -1,0 +1,19 @@
+FROM node:20-alpine
+RUN apk add --no-cache openssl
+WORKDIR /app
+COPY . .
+
+RUN corepack enable && corepack prepare pnpm@9.12.3 --activate
+RUN sed -i 's/"packageManager":[[:space:]]*"pnpm@9"/"packageManager": "pnpm@9.12.3"/' package.json || true
+
+ENV CI=true
+RUN pnpm install --filter @app/api...
+
+ARG DATABASE_URL=postgresql://user:pass@localhost:5432/app
+ENV DATABASE_URL=${DATABASE_URL}
+
+RUN pnpm --filter @app/api exec prisma generate
+RUN pnpm --filter @app/api build
+
+EXPOSE 4000
+CMD ["pnpm","--filter","@app/api","start"]
