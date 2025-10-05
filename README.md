@@ -152,8 +152,8 @@ Contact
 
 If you have questions or feedback, feel free to reach me:
 
-Name: Arun Rathore
+Name: Arun Rathor
 
-Email: your.email@example.com
+Email: 15arunrathore@gmail.com
 
 GitHub: Arun-rathore08
