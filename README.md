@@ -1,159 +1,27 @@
-# deep-finance-research-bot
+# Deep finance research assistant
 
-A research assistant bot for finance and deep learning applications. This project enables automatic data gathering, analysis, and insight generation in financial domains using AI and related tools.
+An early research workspace for exploring AI-assisted financial research, conversation state, source references and report generation. The repository contains a Python agent, a TypeScript/NestJS API, a Next.js web application and Prisma data models.
 
-## Table of Contents
+## Repository structure
 
-- [Project Overview](#project-overview)  
-- [Features](#features)  
-- [Architecture & Tech Stack](#architecture--tech-stack)  
-- [Setup & Installation](#setup--installation)  
-- [Usage](#usage)  
-- [Configuration](#configuration)  
-- [Project Structure](#project-structure)  
-- [Contributing](#contributing)  
-- [License](#license)  
-- [Contact](#contact)
+| Component | Implementation files |
+| --- | --- |
+| Research agent | [apps/agent/research.py](apps/agent/research.py), [apps/agent/server.py](apps/agent/server.py) |
+| Model and embedding integration | [apps/agent/llm.py](apps/agent/llm.py), [apps/agent/embedding.py](apps/agent/embedding.py) |
+| API modules | [apps/api/src/modules](apps/api/src/modules), including authentication, threads, messages, sources, reports and streaming |
+| Web interface | [apps/web/src/app](apps/web/src/app), including a thread page |
+| Persistence | [apps/api/prisma/schema.prisma](apps/api/prisma/schema.prisma) |
+| Container configuration | [docker-compose.yml](docker-compose.yml), [docker/](docker/) |
 
-## Project Overview
+The Prisma schema declares User, Session, Thread, Message, Source, Report, Memory and AgentCheckpoint models. These describe a persistence design for conversation and research evidence; schema declarations alone do not demonstrate that every operation works.
 
-The **deep-finance-research-bot** is designed to automate and streamline financial research. It fetches relevant financial data (e.g. market data, economic indicators, news), applies analytical models or AI/ML techniques, and generates structured insights or reports.  
+## Development status
 
-Use cases include:  
-- Generating summaries of market events  
-- Backtesting strategies  
-- Sentiment analysis of financial news  
-- Data-driven forecasting and predictions  
+The public tree contains application modules and test source files, but the complete workflow has not been independently executed for this documentation update. In particular, the current root package manifest describes the API while the nested API package.json contains Nest CLI configuration rather than a conventional package manifest. Reconcile workspace manifests, dependency installation, environment configuration and migrations before publishing a verified quickstart. The repository also contains two Prisma schema paths; establish which is authoritative before running migrations.
 
-## Features
+Do not assume real-time market coverage, validated forecasting, strategy backtesting, reliable financial advice or a production-ready security model. Use synthetic or authorized data and review research outputs against primary sources.
 
-- Data ingestion from financial APIs and sources  
-- Natural language processing / text summarization of news and reports  
-- Model inference / prediction (e.g. time series forecasting)  
-- Report generation and export (e.g. PDF, CSV)  
-- Containerized deployment (Docker + docker-compose support)  
-- Configuration-driven pipelines  
+## Engineering case study
 
-## Architecture & Tech Stack
+The [AI financial research assistant case study](https://arunrathore.netlify.app/projects/deep-finance-research/) explains the workspace structure and data model. This is a development experiment, not an investment recommendation or a verified research service.
 
-- **Languages:** TypeScript, Python  
-- **Frameworks / Libraries:**  
-  • (List e.g. `pandas`, `scikit-learn`, `transformers`, `axios`, etc.)  
-  • (If you used web frameworks, mention e.g. FastAPI, Express)  
-- **Database / Persistence:** (If you used e.g. PostgreSQL, SQLite, Mongo, etc.)  
-- **ORM / Data Layer:** (e.g. Prisma)  
-- **Deployment / DevOps:** Docker, docker-compose  
-- **Project Management / Package Tools:** pnpm, workspace setup  
-
-## Setup & Installation
-
-> These instructions assume you have **Node.js**, **Python 3.x**, and **Docker** installed on your system.
-
-1. **Clone the repository**  
-   ```bash
-   git clone https://github.com/Arun-rathore08/deep-finance-research-bot.git
-   cd deep-finance-research-bot
-
-Install dependencies
-
-# For Node / TypeScript parts
-pnpm install  
-
-
-Configure environment
-
-Copy .env.example (if present) to .env
-
-Fill in API keys, database URLs, etc.
-
-Run migrations / setup database
-
-# e.g., using Prisma
-pnpm prisma migrate dev
-
-
-Start in development mode
-
-pnpm dev
-
-
-Or using Docker
-
-docker-compose up --build
-
-Usage
-
-Once the project is running (locally or via Docker), you can:
-
-Access API endpoints (if applicable)
-
-Trigger pipelines (e.g. fetch data, run models)
-
-View output reports in a defined folder (e.g. output/ or reports/)
-
-Monitor logs
-
-(You may want to show example commands or API routes here.)
-
-Configuration
-
-Here are some of the key config variables in .env (or config files):
-
-Variable	Description	Example Value
-API_KEY_XXX	Key for data / financial API service	abcd1234
-DB_URL	Database connection string	postgresql://...
-MODEL_PATH	Path or URL to ML model	./models/model.bin
-LOG_LEVEL	Logging verbosity	info / debug / error
-
-Adjust and expand this table to reflect your actual config variables.
-
-Project Structure
-
-Here’s a high-level overview of the directory layout:
-
-├── apps/                  # Application modules / services
-├── docker/                # Docker / container setup files
-├── prisma/                # Schema, migrations, data models (if using Prisma)
-├── docker-compose.yml  
-├── package.json  
-├── pnpm-workspace.yaml  
-├── tsconfig.base.json  
-├── README.md  
-└── …                      # Other configuration or helper scripts
-
-
-You can fill in more details (e.g. what each app/ does, utilities, etc.).
-
-Contributing
-
-Thank you for considering contributing! To contribute:
-
-Fork the repository
-
-Create a new branch: git checkout -b feature/YourFeature
-
-Make your changes
-
-Ensure tests (if any) pass
-
-Submit a Pull Request with clear description
-
-Feel free to open issues for bugs, enhancements, or suggestions.
-
-License
-
-Specify your project license here (e.g. MIT, Apache 2.0, etc.).
-Example:
-
-MIT License  
-Copyright (c) 2025 Arun Rathore  
-
-Contact
-
-If you have questions or feedback, feel free to reach me:
-
-Name: Arun Rathor
-
-Email: 15arunrathore@gmail.com
-
-GitHub: Arun-rathore08
